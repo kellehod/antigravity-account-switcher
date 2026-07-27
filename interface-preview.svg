@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071a15"/>
+      <stop offset="1" stop-color="#064e3b"/>
+    </linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="18" stdDeviation="22" flood-opacity=".35"/></filter>
+  </defs>
+  <rect width="1200" height="720" rx="32" fill="url(#bg)"/>
+  <circle cx="1060" cy="100" r="170" fill="#34d399" opacity=".14"/>
+  <circle cx="120" cy="650" r="220" fill="#22d3ee" opacity=".08"/>
+  <text x="70" y="82" fill="#d1fae5" font-family="Segoe UI,Arial" font-size="26" font-weight="700">ANTIGRAVITY ACCOUNT SWITCHER</text>
+  <text x="70" y="120" fill="#6ee7b7" font-family="Segoe UI,Arial" font-size="18">Fast • Local • Bilingual</text>
+  <g transform="translate(70 160)" filter="url(#shadow)">
+    <rect width="1060" height="490" rx="18" fill="#f8fafc"/>
+    <rect width="1060" height="48" rx="18" fill="#ecfdf5"/>
+    <circle cx="24" cy="24" r="6" fill="#fb7185"/><circle cx="46" cy="24" r="6" fill="#fbbf24"/><circle cx="68" cy="24" r="6" fill="#34d399"/>
+    <text x="28" y="96" fill="#0f172a" font-family="Segoe UI,Arial" font-size="31" font-weight="700">Manage Antigravity Accounts</text>
+    <rect x="900" y="68" width="125" height="38" rx="8" fill="#fff" stroke="#cbd5e1"/>
+    <text x="946" y="94" fill="#0f172a" font-family="Segoe UI,Arial" font-size="17">العربية</text>
+    <text x="30" y="132" fill="#64748b" font-family="Segoe UI,Arial" font-size="16">Add accounts once, then switch without repeated sign-in.</text>
+    <text x="30" y="174" fill="#0f172a" font-family="Segoe UI,Arial" font-size="18" font-weight="700">Saved Accounts</text>
+    <rect x="30" y="190" width="620" height="225" rx="6" fill="#fff" stroke="#cbd5e1"/>
+    <rect x="42" y="205" width="596" height="44" rx="6" fill="#059669"/>
+    <text x="60" y="233" fill="#fff" font-family="Segoe UI,Arial" font-size="17">personal</text>
+    <text x="60" y="281" fill="#334155" font-family="Segoe UI,Arial" font-size="17">work-account</text>
+    <text x="60" y="329" fill="#334155" font-family="Segoe UI,Arial" font-size="17">study</text>
+    <g font-family="Segoe UI,Arial" font-size="16" text-anchor="middle">
+      <rect x="690" y="190" width="335" height="42" rx="6" fill="#047857"/><text x="858" y="217" fill="#fff">Launch Selected Account</text>
+      <rect x="690" y="244" width="335" height="42" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="858" y="271" fill="#0f172a">Add New Account</text>
+      <rect x="690" y="298" width="335" height="42" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="858" y="325" fill="#0f172a">Create Account Shortcut</text>
+      <rect x="690" y="352" width="335" height="42" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="858" y="379" fill="#0f172a">Install on This Computer</text>
+    </g>
+    <text x="30" y="454" fill="#475569" font-family="Segoe UI,Arial" font-size="16">Saved accounts: 3</text>
+  </g>
+</svg>
