@@ -1,52 +1,39 @@
 # Antigravity Account Switcher
 
 [![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows)](https://github.com/mohammedjaferalshouha/antigravity-account-switcher/releases/latest)
-[![Release](https://img.shields.io/github/v/release/mohammedjaferalshouha/antigravity-account-switcher)](https://github.com/mohammedjaferalshouha/antigravity-account-switcher/releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 A small, open-source Windows utility for adding multiple Antigravity accounts
 once and switching between them without repeated manual sign-out and sign-in.
 
-> عربي؟ اقرأ [الدليل العربي](README.ar.md).
-
-![Antigravity Account Switcher interface preview](interface-preview.svg)
+This edition adds a Windows notification-area menu and a compact account manager.
 
 ## Highlights
 
-- Arabic and English interface with automatic Windows-language detection.
-- One-click account switching after initial setup.
+- Simplified Chinese, Arabic, and English, with automatic Windows-language detection.
+- Pick a saved account directly from the notification area after initial setup.
 - Shared local project and conversation files across profiles.
 - Credentials remain protected by Windows for the current user and computer.
 - Portable executable with optional local installation and desktop shortcuts.
-- No telemetry, advertising, installer service, or background process.
+- The switcher stays in the notification area until you choose **Quit switcher**.
 
 ## Download
 
-Download the latest portable package from
-[Releases](https://github.com/mohammedjaferalshouha/antigravity-account-switcher/releases/latest).
-
-### PowerShell
-
-```powershell
-$url = "https://github.com/mohammedjaferalshouha/antigravity-account-switcher/releases/latest/download/AntigravityAccountSwitcher-Portable-v1.1.1.zip"
-$zip = Join-Path $env:TEMP "AntigravityAccountSwitcher.zip"
-$folder = Join-Path $env:USERPROFILE "Downloads\AntigravityAccountSwitcher"
-Invoke-WebRequest -Uri $url -OutFile $zip
-Expand-Archive -LiteralPath $zip -DestinationPath $folder -Force
-Start-Process (Join-Path $folder "AntigravityAccountSwitcher.exe")
-```
+Build the tray edition below. The [upstream releases](https://github.com/mohammedjaferalshouha/antigravity-account-switcher/releases) contain the original edition.
 
 ## First use
 
-1. Run the switcher and optionally install it locally.
-2. Select **Add New Account** and choose a short profile name.
+1. Run `AntigravityAccountSwitcher.exe`.
+2. Select **Add account** and choose a short profile name.
 3. Complete sign-in inside Antigravity.
 4. Return to the switcher after the correct email appears and select **OK**.
-5. Select a saved profile and choose **Launch Selected Account**, or use its
-   desktop shortcut.
+5. Click the switcher icon in the notification area and pick an account.
+   If Antigravity is running, save your work and confirm the restart.
 
-Use the language button at the top of the window to switch between Arabic and
-English. The preference is saved for the current Windows user.
+Closing the manager keeps the switcher in the tray. The tray menu opens the
+manager or quits the switcher. To launch straight into the tray, run the
+executable with `--tray`. Select **⋯ → Language** to change the display language.
+Existing saved accounts and their shortcuts also work in the tray edition.
 
 ## Privacy and safety
 
@@ -61,7 +48,6 @@ Review [SECURITY.md](SECURITY.md) before reporting a security concern.
 ## Build from source
 
 ```powershell
-Set-ExecutionPolicy -Scope Process Bypass
 .\build.ps1
 ```
 

@@ -16,8 +16,8 @@ using FILETIME = System.Runtime.InteropServices.ComTypes.FILETIME;
 [assembly: AssemblyDescription("Local account switcher for the Antigravity Windows app")]
 [assembly: AssemblyCompany("Local Utility")]
 [assembly: AssemblyProduct("Antigravity Account Switcher")]
-[assembly: AssemblyVersion("1.1.1.0")]
-[assembly: AssemblyFileVersion("1.1.1.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 namespace AntigravityAccountSwitcherPortable
 {
@@ -93,21 +93,29 @@ namespace AntigravityAccountSwitcherPortable
 
         public static bool IsArabic
         {
+            get { return Language == "ar"; }
+        }
+
+        public static string Language
+        {
             get
             {
                 try
                 {
                     if (File.Exists(LanguagePath))
                     {
-                        return !File.ReadAllText(LanguagePath).Trim()
-                            .Equals("en", StringComparison.OrdinalIgnoreCase);
+                        string saved = File.ReadAllText(LanguagePath).Trim().ToLowerInvariant();
+                        if (saved == "en" || saved == "ar" || saved == "zh")
+                        {
+                            return saved;
+                        }
                     }
                 }
                 catch
                 {
                 }
-                return CultureInfo.CurrentUICulture.TwoLetterISOLanguageName
-                    .Equals("ar", StringComparison.OrdinalIgnoreCase);
+                string language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+                return language == "ar" || language == "zh" ? language : "en";
             }
         }
 
@@ -124,7 +132,8 @@ namespace AntigravityAccountSwitcherPortable
 
         public static string TranslateText(string text)
         {
-            if (IsArabic || string.IsNullOrEmpty(text))
+            string language = Language;
+            if (language == "ar" || string.IsNullOrEmpty(text))
             {
                 return text;
             }
@@ -133,7 +142,7 @@ namespace AntigravityAccountSwitcherPortable
             {
                 text = text.Replace(item.Key, item.Value);
             }
-            return text;
+            return language == "zh" ? ChineseText.Translate(text) : text;
         }
 
         public static void Apply(Form form)
@@ -156,23 +165,14 @@ namespace AntigravityAccountSwitcherPortable
             }
         }
 
-        public static void Toggle()
+        public static void SetLanguage(string language)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(LanguagePath));
-            File.WriteAllText(LanguagePath, IsArabic ? "en" : "ar");
+            File.WriteAllText(LanguagePath, language);
         }
     }
 
     internal sealed class LocalizedLabel : Label
-    {
-        public override string Text
-        {
-            get { return base.Text; }
-            set { base.Text = Localization.TranslateText(value); }
-        }
-    }
-
-    internal sealed class LocalizedButton : Button
     {
         public override string Text
         {
@@ -245,168 +245,23 @@ namespace AntigravityAccountSwitcherPortable
                 return;
             }
 
-            Application.Run(new MainForm());
+            TrayApplication.Run(args);
         }
     }
 
-    internal sealed class MainForm : Form
+    internal sealed partial class MainForm : Form
     {
-        private readonly ListBox accountsList;
-        private readonly LocalizedLabel statusLabel;
-        private readonly Button launchButton;
-        private readonly Button addButton;
-        private readonly Button deleteButton;
-        private readonly Button shortcutButton;
-        private readonly Button installButton;
-        private readonly Button refreshButton;
-        private readonly Button helpButton;
-
-        public MainForm()
+        internal void RefreshAccounts()
         {
-            Text = "مبدّل حسابات Antigravity";
-            RightToLeft = RightToLeft.Yes;
-            RightToLeftLayout = true;
-            StartPosition = FormStartPosition.CenterScreen;
-            MinimumSize = new Size(660, 520);
-            Size = new Size(760, 590);
-            Font = new Font("Segoe UI", 10F);
-            BackColor = Color.FromArgb(246, 248, 252);
-
-            var title = new Label
-            {
-                Text = "إدارة حسابات Antigravity",
-                Font = new Font("Segoe UI", 19F, FontStyle.Bold),
-                AutoSize = true,
-                Location = new Point(30, 24)
-            };
-
-            var subtitle = new Label
-            {
-                Text = "أضف حساباتك مرة واحدة، ثم بدّل بينها دون تسجيل خروج ودخول يدوي.",
-                AutoSize = true,
-                ForeColor = Color.FromArgb(80, 80, 80),
-                Location = new Point(33, 72)
-            };
-
-            var accountsLabel = new Label
-            {
-                Text = "الحسابات المحفوظة",
-                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
-                AutoSize = true,
-                Location = new Point(33, 112)
-            };
-
-            accountsList = new ListBox
-            {
-                Location = new Point(32, 144),
-                Size = new Size(432, 294),
-                Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
-                IntegralHeight = false,
-                Font = new Font("Segoe UI", 11F)
-            };
-            accountsList.DoubleClick += delegate { LaunchSelectedAccount(); };
-            accountsList.SelectedIndexChanged += delegate { UpdateButtons(); };
-
-            launchButton = MakeButton("تشغيل الحساب المحدد", 490, 144, true);
-            launchButton.Click += delegate { LaunchSelectedAccount(); };
-
-            addButton = MakeButton("إضافة حساب جديد", 490, 194, false);
-            addButton.Click += delegate { AddAccount(); };
-
-            shortcutButton = MakeButton("إنشاء اختصار للحساب", 490, 244, false);
-            shortcutButton.Click += delegate { CreateSelectedShortcut(); };
-
-            deleteButton = MakeButton("حذف الحساب المحفوظ", 490, 294, false);
-            deleteButton.Click += delegate { DeleteSelectedAccount(); };
-
-            installButton = MakeButton("تثبيت على هذا الكمبيوتر", 490, 354, false);
-            installButton.Click += delegate { InstallLocally(); };
-
-            refreshButton = MakeButton("تحديث القائمة", 490, 404, false);
-            refreshButton.Click += delegate { RefreshAccounts(); };
-
-            helpButton = MakeButton("طريقة الاستخدام", 490, 454, false);
-            helpButton.Click += delegate { ShowHelp(); };
-
-            statusLabel = new LocalizedLabel
-            {
-                AutoSize = false,
-                Location = new Point(32, 462),
-                Size = new Size(432, 60),
-                Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom,
-                ForeColor = Color.FromArgb(60, 60, 60)
-            };
-
-            Controls.Add(title);
-            Controls.Add(subtitle);
-            Controls.Add(accountsLabel);
-            Controls.Add(accountsList);
-            Controls.Add(launchButton);
-            Controls.Add(addButton);
-            Controls.Add(shortcutButton);
-            Controls.Add(deleteButton);
-            Controls.Add(installButton);
-            Controls.Add(refreshButton);
-            Controls.Add(helpButton);
-            Controls.Add(statusLabel);
-
-            var languageButton = new Button
-            {
-                Text = Localization.IsArabic ? "English" : "العربية",
-                Location = new Point(590, 24),
-                Size = new Size(120, 34),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right
-            };
-            languageButton.Click += delegate
-            {
-                Localization.Toggle();
-                Application.Restart();
-            };
-            Controls.Add(languageButton);
-            Localization.Apply(this);
-            languageButton.Text = Localization.IsArabic ? "English" : "العربية";
-
-            Shown += delegate
-            {
-                RefreshAccounts();
-                UpdateInstallationStatus();
-            };
+            SetAccounts(CredentialVault.ListAccounts());
         }
 
-        private Button MakeButton(string text, int x, int y, bool primary)
-        {
-            var button = new LocalizedButton
-            {
-                Text = text,
-                Location = new Point(x, y),
-                Size = new Size(220, 39),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                FlatStyle = FlatStyle.Flat,
-                Cursor = Cursors.Hand
-            };
-
-            if (primary)
-            {
-                button.BackColor = Color.FromArgb(47, 99, 210);
-                button.ForeColor = Color.White;
-                button.FlatAppearance.BorderSize = 0;
-            }
-            else
-            {
-                button.BackColor = Color.White;
-                button.ForeColor = Color.FromArgb(30, 30, 30);
-                button.FlatAppearance.BorderColor = Color.FromArgb(205, 210, 220);
-            }
-
-            return button;
-        }
-
-        private void RefreshAccounts()
+        internal void SetAccounts(IList<string> accounts)
         {
             string selected = accountsList.SelectedItem as string;
             accountsList.Items.Clear();
 
-            foreach (string account in CredentialVault.ListAccounts())
+            foreach (string account in accounts)
             {
                 accountsList.Items.Add(account);
             }
@@ -422,7 +277,11 @@ namespace AntigravityAccountSwitcherPortable
 
             statusLabel.Text = accountsList.Items.Count == 0
                 ? "لا توجد حسابات محفوظة. اضغط «إضافة حساب جديد» للبدء."
-                : "عدد الحسابات المحفوظة: " + accountsList.Items.Count;
+                : TrayText.Get("Closing this window keeps the switcher in the tray.",
+                    "إغلاق هذه النافذة يبقي المبدّل في منطقة الإعلام.",
+                    "关闭此窗口后，切换器会留在任务栏托盘。");
+            emptyState.Visible = accountsList.Items.Count == 0;
+            accountsList.Visible = accountsList.Items.Count > 0;
 
             UpdateButtons();
         }
@@ -431,11 +290,16 @@ namespace AntigravityAccountSwitcherPortable
         {
             bool hasSelection = accountsList.SelectedItem != null;
             launchButton.Enabled = hasSelection;
-            shortcutButton.Enabled = hasSelection;
-            deleteButton.Enabled = hasSelection;
+            shortcutItem.Enabled = hasSelection;
+            deleteItem.Enabled = hasSelection;
         }
 
-        private void AddAccount()
+        internal void AddAccount()
+        {
+            RunAccountAction(AddAccountCore);
+        }
+
+        private void AddAccountCore()
         {
             using (var dialog = new AccountNameDialog())
             {
@@ -475,15 +339,24 @@ namespace AntigravityAccountSwitcherPortable
 
         private void LaunchSelectedAccount()
         {
-            string account = accountsList.SelectedItem as string;
+            LaunchAccount(accountsList.SelectedItem as string, this);
+        }
+
+        internal void LaunchAccount(string account, IWin32Window owner)
+        {
             if (string.IsNullOrEmpty(account))
             {
                 return;
             }
 
+            RunAccountAction(delegate { LaunchAccountCore(account, owner); });
+        }
+
+        private void LaunchAccountCore(string account, IWin32Window owner)
+        {
             try
             {
-                AccountOperations.LaunchAccount(account, this);
+                AccountOperations.LaunchAccount(account, owner);
                 statusLabel.Text = "تم تشغيل الحساب: " + account;
             }
             catch (OperationCanceledException)
@@ -493,7 +366,7 @@ namespace AntigravityAccountSwitcherPortable
             catch (Exception ex)
             {
                 LocalizedMessageBox.Show(
-                    this,
+                    owner,
                     "تعذر تشغيل الحساب:\r\n\r\n" + ex.Message,
                     "خطأ",
                     MessageBoxButtons.OK,
@@ -591,11 +464,11 @@ namespace AntigravityAccountSwitcherPortable
         {
             if (File.Exists(PortableInstaller.InstalledExecutablePath))
             {
-                installButton.Text = "تحديث النسخة المثبتة";
+                installItem.Text = Localization.TranslateText("تحديث النسخة المثبتة");
             }
             else
             {
-                installButton.Text = "تثبيت على هذا الكمبيوتر";
+                installItem.Text = Localization.TranslateText("تثبيت على هذا الكمبيوتر");
             }
         }
 
@@ -603,12 +476,7 @@ namespace AntigravityAccountSwitcherPortable
         {
             LocalizedMessageBox.Show(
                 this,
-                "١. ثبّت البرنامج محليًا عند تشغيله من الفلاشة.\r\n\r\n" +
-                "٢. اضغط «إضافة حساب جديد» واختر اسمًا مختصرًا.\r\n\r\n" +
-                "٣. سجّل الدخول بالحساب داخل Antigravity.\r\n\r\n" +
-                "٤. بعد ظهور البريد الصحيح، ارجع إلى رسالة المبدّل واضغط موافق.\r\n\r\n" +
-                "٥. لتبديل الحساب لاحقًا، حدده واضغط «تشغيل الحساب المحدد» أو استخدم اختصاره.\r\n\r\n" +
-                "الحسابات لا تنتقل داخل الفلاشة؛ يجب تسجيلها مرة واحدة على كل جهاز لأن ويندوز يحمي بيانات الاعتماد لكل جهاز ومستخدم.",
+                TrayText.Help(),
                 "طريقة الاستخدام",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
@@ -631,6 +499,8 @@ namespace AntigravityAccountSwitcherPortable
             MinimizeBox = false;
             ClientSize = new Size(480, 180);
             Font = new Font("Segoe UI", 10F);
+            BackColor = SwitcherAppearance.Background;
+            ForeColor = SwitcherAppearance.Foreground;
 
             var label = new Label
             {
@@ -643,24 +513,21 @@ namespace AntigravityAccountSwitcherPortable
             {
                 Location = new Point(24, 58),
                 Size = new Size(430, 30),
-                RightToLeft = RightToLeft.No
+                RightToLeft = RightToLeft.No,
+                BackColor = SwitcherAppearance.Surface,
+                ForeColor = SwitcherAppearance.Foreground
             };
 
             var example = new Label
             {
                 Text = "مثال: account3 أو work-account",
                 AutoSize = true,
-                ForeColor = Color.Gray,
+                ForeColor = SwitcherAppearance.Secondary,
                 Location = new Point(24, 94)
             };
 
-            var ok = new Button
-            {
-                Text = "موافق",
-                DialogResult = DialogResult.OK,
-                Location = new Point(266, 130),
-                Size = new Size(90, 32)
-            };
+            var ok = SwitcherAppearance.MakeButton("موافق", new Rectangle(266, 130, 90, 32), true);
+            ok.DialogResult = DialogResult.OK;
             ok.Click += delegate
             {
                 if (!AccountOperations.IsValidAccountName(AccountName))
@@ -685,13 +552,8 @@ namespace AntigravityAccountSwitcherPortable
                 }
             };
 
-            var cancel = new Button
-            {
-                Text = "إلغاء",
-                DialogResult = DialogResult.Cancel,
-                Location = new Point(364, 130),
-                Size = new Size(90, 32)
-            };
+            var cancel = SwitcherAppearance.MakeButton("إلغاء", new Rectangle(364, 130, 90, 32), false);
+            cancel.DialogResult = DialogResult.Cancel;
 
             Controls.Add(label);
             Controls.Add(nameBox);

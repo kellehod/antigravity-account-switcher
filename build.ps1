@@ -2,6 +2,7 @@ $ErrorActionPreference = "Stop"
 
 $projectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $source = Join-Path $projectRoot "AntigravityAccountSwitcher.cs"
+$traySource = Join-Path $projectRoot "TrayUi.cs"
 $manifest = Join-Path $projectRoot "app.manifest"
 $outputDirectory = Join-Path $projectRoot "dist"
 $output = Join-Path $outputDirectory "AntigravityAccountSwitcher.exe"
@@ -24,7 +25,8 @@ New-Item -ItemType Directory -Force -Path $outputDirectory | Out-Null
     /reference:System.Core.dll `
     /reference:System.Drawing.dll `
     /reference:System.Windows.Forms.dll `
-    "$source"
+    "$source" `
+    "$traySource"
 
 if ($LASTEXITCODE -ne 0) {
     throw "Compilation failed with exit code $LASTEXITCODE."
