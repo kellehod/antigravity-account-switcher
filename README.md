@@ -6,12 +6,12 @@
 A small, open-source Windows utility for adding multiple Antigravity accounts
 once and switching between them without repeated manual sign-out and sign-in.
 
-This edition adds a Windows notification-area menu and a compact account manager.
+This edition has a light account manager and a matching quick-switch panel in the Windows notification area.
 
 ## Highlights
 
 - Simplified Chinese, Arabic, and English, with automatic Windows-language detection.
-- Pick a saved account directly from the notification area after initial setup.
+- Pick a saved account directly from the notification area after initial setup. Use the arrow keys to move through the panel or Esc to close it.
 - Shared local project and conversation files across profiles.
 - Credentials remain protected by Windows for the current user and computer.
 - Portable executable with optional local installation and desktop shortcuts.
@@ -30,9 +30,9 @@ Build the tray edition below. The [upstream releases](https://github.com/mohamme
 5. Click the switcher icon in the notification area and pick an account.
    If Antigravity is running, save your work and confirm the restart.
 
-Closing the manager keeps the switcher in the tray. The tray menu opens the
-manager or quits the switcher. To launch straight into the tray, run the
-executable with `--tray`. Select **⋯ → Language** to change the display language.
+Closing the manager keeps the switcher in the tray. The tray panel opens the
+manager or quits the switcher, and dismisses when you click outside it. To launch
+straight into the tray, pass `--tray`. Select **⋯ → Language** to change the display language.
 Existing saved accounts and their shortcuts also work in the tray edition.
 
 ## Privacy and safety

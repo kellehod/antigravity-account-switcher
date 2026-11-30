@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.3.0 — Redesigned manager and tray
+
+- Use a light, spacious account manager with rounded account cards and distinct selection states.
+- Open a custom tray panel with direct account selection, a scrollable list, and keyboard controls.
+- The tray panel uses a short spring entrance when Windows animation is enabled.
+- Both windows scale to the system DPI and support Windows high contrast.
+
 ## v1.2.0 — Tray edition
 
 - Switch between saved accounts from the Windows notification area.

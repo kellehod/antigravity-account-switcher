@@ -16,8 +16,8 @@ using FILETIME = System.Runtime.InteropServices.ComTypes.FILETIME;
 [assembly: AssemblyDescription("Local account switcher for the Antigravity Windows app")]
 [assembly: AssemblyCompany("Local Utility")]
 [assembly: AssemblyProduct("Antigravity Account Switcher")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
 
 namespace AntigravityAccountSwitcherPortable
 {
@@ -249,7 +249,7 @@ namespace AntigravityAccountSwitcherPortable
         }
     }
 
-    internal sealed partial class MainForm : Form
+    internal sealed partial class MainForm : RoundedWindow
     {
         internal void RefreshAccounts()
         {
@@ -275,11 +275,8 @@ namespace AntigravityAccountSwitcherPortable
                 accountsList.SelectedIndex = 0;
             }
 
-            statusLabel.Text = accountsList.Items.Count == 0
-                ? "لا توجد حسابات محفوظة. اضغط «إضافة حساب جديد» للبدء."
-                : TrayText.Get("Closing this window keeps the switcher in the tray.",
-                    "إغلاق هذه النافذة يبقي المبدّل في منطقة الإعلام.",
-                    "关闭此窗口后，切换器会留在任务栏托盘。");
+            statusLabel.Text = TrayText.Get("Available in the system tray",
+                "متاح في منطقة الإعلام", "已驻留系统托盘");
             emptyState.Visible = accountsList.Items.Count == 0;
             accountsList.Visible = accountsList.Items.Count > 0;
 
@@ -490,6 +487,8 @@ namespace AntigravityAccountSwitcherPortable
 
         public AccountNameDialog()
         {
+            SuspendLayout();
+            AutoScaleMode = AutoScaleMode.None;
             Text = "اسم الحساب الجديد";
             RightToLeft = RightToLeft.Yes;
             RightToLeftLayout = true;
@@ -563,6 +562,10 @@ namespace AntigravityAccountSwitcherPortable
             AcceptButton = ok;
             CancelButton = cancel;
             Localization.Apply(this);
+            float scale = SwitcherAppearance.SystemScale();
+            SwitcherAppearance.ScaleChildren(this, scale);
+            ClientSize = Size.Round(new SizeF(ClientSize.Width * scale, ClientSize.Height * scale));
+            ResumeLayout(true);
         }
     }
 
