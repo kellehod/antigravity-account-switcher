@@ -17,7 +17,6 @@ namespace AntigravityAccountSwitcherPortable
         private readonly ToolStripMenuItem installItem;
         private readonly ContextMenuStrip actions;
         private readonly Bitmap brand;
-        private readonly ToolTip tips = new ToolTip();
         internal bool AccountActionInProgress { get; private set; }
 
         internal MainForm(Icon icon, Action<string> changeLanguage)
@@ -45,9 +44,9 @@ namespace AntigravityAccountSwitcherPortable
                 dragSurface.MouseDown += MoveWindow;
             }
 
-            var more = CaptionButton(Symbol.More, 455, TrayText.Get("More options", "خيارات إضافية", "更多选项"));
-            var minimize = CaptionButton(Symbol.Minimize, 497, TrayText.Get("Minimize", "تصغير", "最小化"));
-            var close = CaptionButton(Symbol.Close, 539, TrayText.Get("Hide to tray", "إخفاء إلى منطقة الإعلام", "收起到托盘"));
+            var more = CaptionButton(Symbol.More, 0, TrayText.Get("More options", "خيارات إضافية", "更多选项"));
+            var minimize = CaptionButton(Symbol.Minimize, 1, TrayText.Get("Minimize", "تصغير", "最小化"));
+            var close = CaptionButton(Symbol.Close, 2, TrayText.Get("Hide to tray", "إخفاء إلى منطقة الإعلام", "收起到托盘"));
             minimize.Click += delegate { WindowState = FormWindowState.Minimized; };
             close.Click += delegate { Close(); };
 
@@ -65,10 +64,7 @@ namespace AntigravityAccountSwitcherPortable
                 ActionItem("طريقة الاستخدام", ShowHelp), installItem
             });
             actions.RightToLeft = Localization.IsArabic ? RightToLeft.Yes : RightToLeft.No;
-            more.Click += delegate
-            {
-                actions.Show(more, new Point(more.Width, more.Height), ToolStripDropDownDirection.BelowLeft);
-            };
+            more.Click += delegate { ShowActions(more); };
 
             var banner = new AccountBanner { Bounds = new Rectangle(28, 64, 556, 128) };
             int captionX = Localization.IsArabic ? 199 : 23;
@@ -154,15 +150,33 @@ namespace AntigravityAccountSwitcherPortable
             accountsList.ItemHeight = Pixels(52);
         }
 
-        private Button CaptionButton(Symbol symbol, int left, string description)
+        protected override CreateParams CreateParams
         {
-            var button = new SoftButton("", ButtonTone.Quiet, symbol)
+            get
             {
-                Bounds = new Rectangle(left, 11, 44, 40), AccessibleName = description,
-                TabIndex = 10 + (left - 455) / 42
+                const int SystemMenu = 0x00080000;
+                const int MinimizeBox = 0x00020000;
+                CreateParams parameters = base.CreateParams;
+                parameters.Style |= SystemMenu | MinimizeBox;
+                return parameters;
+            }
+        }
+
+        private Button CaptionButton(Symbol symbol, int index, string description)
+        {
+            return new SoftButton("", ButtonTone.Caption, symbol)
+            {
+                Bounds = new Rectangle(466 + index * 40, 13, 36, 36),
+                AccessibleName = description,
+                TabIndex = 10 + index
             };
-            tips.SetToolTip(button, description);
-            return button;
+        }
+
+        private void ShowActions(Control button)
+        {
+            bool rtl = Localization.IsArabic;
+            actions.Show(button, new Point(rtl ? 0 : button.Width, button.Height + Pixels(4)),
+                rtl ? ToolStripDropDownDirection.BelowRight : ToolStripDropDownDirection.BelowLeft);
         }
 
         private static ToolStripMenuItem ActionItem(string label, Action action)
@@ -221,7 +235,6 @@ namespace AntigravityAccountSwitcherPortable
             if (disposing)
             {
                 actions.Dispose();
-                tips.Dispose();
                 brand.Dispose();
             }
             base.Dispose(disposing);

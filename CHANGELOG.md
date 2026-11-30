@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.3.1 — Window controls
+
+- Separate the window controls and use compact hover states with keyboard focus outlines.
+- Minimize through the standard Windows taskbar and open the options menu in the correct direction in Arabic.
+
 ## v1.3.0 — Redesigned manager and tray
 
 - Use a light, spacious account manager with rounded account cards and distinct selection states.

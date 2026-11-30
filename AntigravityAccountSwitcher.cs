@@ -16,8 +16,8 @@ using FILETIME = System.Runtime.InteropServices.ComTypes.FILETIME;
 [assembly: AssemblyDescription("Local account switcher for the Antigravity Windows app")]
 [assembly: AssemblyCompany("Local Utility")]
 [assembly: AssemblyProduct("Antigravity Account Switcher")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.3.1.0")]
+[assembly: AssemblyFileVersion("1.3.1.0")]
 
 namespace AntigravityAccountSwitcherPortable
 {

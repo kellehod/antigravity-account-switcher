@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace AntigravityAccountSwitcherPortable
 {
-    internal enum ButtonTone { Primary, Outline, Quiet, Profile }
+    internal enum ButtonTone { Primary, Outline, Quiet, Profile, Caption }
     internal enum Symbol { None, Add, Arrow, More, Minimize, Close, Settings, Exit, Check }
 
     internal sealed class SoftButton : Button
@@ -46,6 +46,11 @@ namespace AntigravityAccountSwitcherPortable
             canvas.Clear(Parent == null ? SwitcherAppearance.Background : Parent.BackColor);
             canvas.SmoothingMode = SmoothingMode.AntiAlias;
             float scale = canvas.DpiX / 96F;
+            if (tone == ButtonTone.Caption)
+            {
+                PaintCaption(canvas, scale);
+                return;
+            }
             int offset = pressed && Enabled ? (int)Math.Ceiling(scale) : 0;
             var body = Rectangle.FromLTRB(1, 1 + offset, Width - 2, Height - 2);
             bool primary = tone == ButtonTone.Primary;
@@ -110,6 +115,28 @@ namespace AntigravityAccountSwitcherPortable
             TextRenderer.DrawText(canvas, Text, Font, textBounds, ink, flags | TextFormatFlags.NoPadding |
                 (rtl ? TextFormatFlags.Right : TextFormatFlags.Left));
         }
+
+        private void PaintCaption(Graphics canvas, float scale)
+        {
+            bool focus = Focused && ShowFocusCues;
+            bool highlight = hovered || pressed || focus;
+            bool close = symbol == Symbol.Close;
+            Color ink = SwitcherAppearance.Foreground;
+            if (highlight)
+            {
+                int inset = (int)Math.Round(3 * scale);
+                Rectangle background = Rectangle.Inflate(ClientRectangle, -inset, -inset);
+                Color fill = close ? SwitcherAppearance.CaptionCloseFill : SwitcherAppearance.Selection;
+                ink = close ? SwitcherAppearance.CaptionCloseInk : ink;
+                SwitcherAppearance.PaintRounded(canvas, background, (int)Math.Round(9 * scale), fill,
+                    focus ? SwitcherAppearance.Accent : Color.Empty);
+            }
+
+            int size = (int)Math.Round(15 * scale);
+            int shift = pressed && hovered ? (int)Math.Round(scale) : 0;
+            SwitcherAppearance.DrawSymbol(canvas, symbol,
+                new Rectangle((Width - size) / 2, (Height - size) / 2 + shift, size, size), ink, false);
+        }
     }
 
     internal static class SwitcherAppearance
@@ -126,6 +153,8 @@ namespace AntigravityAccountSwitcherPortable
         internal static readonly Color Accent = ColorFor(Color.FromArgb(91, 63, 185), SystemColors.Highlight);
         internal static readonly Color AccentHover = ColorFor(Color.FromArgb(77, 51, 163), SystemColors.Highlight);
         internal static readonly Color OnAccent = ColorFor(Color.White, SystemColors.HighlightText);
+        internal static readonly Color CaptionCloseFill = ColorFor(Color.FromArgb(252, 232, 235), SystemColors.Control);
+        internal static readonly Color CaptionCloseInk = ColorFor(Color.FromArgb(143, 35, 53), SystemColors.ControlText);
 
         private static Color ColorFor(Color normal, Color accessible) { return HighContrast ? accessible : normal; }
 
